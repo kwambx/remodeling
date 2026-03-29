@@ -25,39 +25,60 @@ function UserRegister({ onRegister }) {
     setPassword("");
   };
 
-  // Called when payment dialog submits phone number
-  const handlePayment = async (phone) => {
-    try {
-      const response = await fetch("http://127.0.0.1:8000/api/initiate-payment/", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ phone }),
-      });
+const handlePayment = async (phone) => {
+  try {
+    // Step 1: Initiate payment
+    const response = await fetch("http://127.0.0.1:8000/api/initiate-payment/", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ phone }),
+    });
 
-      const data = await response.json();
+    const data = await response.json();
 
-      if (data.ResponseCode === "0") {
-        // ✅ Payment initiated, wait for callback confirmation
-        // For demo, assume success and create user
-        const registerResponse = await fetch("http://127.0.0.1:8000/api/register/", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(pendingUser),
-        });
+    if (data.ResponseCode === 0 || data.ResponseCode === "0") {
+      // Step 2: Poll payment status
+      const checkStatus = async () => {
+        try {
+          const res = await fetch(`http://127.0.0.1:8000/api/payment_status/?phone=${phone}`);
+          const statusData = await res.json();
 
-        if (registerResponse.ok) {
-          setShowPayment(false);
-          navigate("/login");
-        } else {
-          console.error("Registration failed after payment");
+          if (statusData.status === "Completed") {
+            // Step 3: Register user
+            const registerResponse = await fetch("http://127.0.0.1:8000/api/register/", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(pendingUser),
+            });
+
+            if (registerResponse.ok) {
+              // Step 4: Navigate to login
+              setShowPayment(false);
+              navigate("/login");
+            } else {
+              console.error("Registration failed after payment");
+            }
+          } else {
+            // Keep checking until confirmed
+            setTimeout(checkStatus, 3000);
+          }
+        } catch (err) {
+          console.error("Error checking payment status:", err);
+          setTimeout(checkStatus, 3000);
         }
-      } else {
-        console.error("Payment initiation failed", data);
-      }
-    } catch (error) {
-      console.error("Payment error:", error);
+      };
+
+      checkStatus();
+    } else {
+      console.error("Payment initiation failed", data);
     }
-  };
+  } catch (error) {
+    console.error("Payment error:", error);
+  }
+};
+
+
+
 
   return (
     <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-30">

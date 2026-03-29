@@ -1,38 +1,49 @@
-import React, { useState } from "react";
-import EmployeeRegister from "./EmployeeRegister";
+import React, { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { UserCircle } from "lucide-react";
+import { UserCircle, X } from "lucide-react";   // ✅ import X icon
+import EmployeeRegister from "./EmployeeRegister";
 
 function Nav({ onRegister }) {
-  const [employees, setEmployees] = useState(
-    JSON.parse(localStorage.getItem("employees")) || [],
-  );
+  const [employees, setEmployees] = useState([]);
   const [showRegister, setShowRegister] = useState(false);
   const [showLogin, setShowLogin] = useState(false);
-  const [email, setemail] = useState(""); // Django superuser uses username
+  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
-  const [searchTerm, setSearchTerm] = useState(""); // ✅ single search input
+  const [searchTerm, setSearchTerm] = useState("");
+  const [showDropdown, setShowDropdown] = useState(false);   // ✅ new state
   const navigate = useNavigate();
+
+  useEffect(() => {
+    const fetchEmployees = async () => {
+      try {
+        const res = await fetch("http://127.0.0.1:8000/api/team/");
+        if (res.ok) {
+          const data = await res.json();
+          setEmployees(data);
+        }
+      } catch (err) {
+        console.error("Error fetching team:", err);
+      }
+    };
+    fetchEmployees();
+  }, []);
 
   const handleRegister = (newUser) => {
     const updatedEmployees = [...employees, newUser];
     setEmployees(updatedEmployees);
-    localStorage.setItem("employees", JSON.stringify(updatedEmployees));
     setShowRegister(false);
   };
 
   const handleLogin = async (e) => {
     e.preventDefault();
     setError("");
-
     try {
       const res = await fetch("http://127.0.0.1:8000/api/token/", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email, password }),
       });
-
       if (res.ok) {
         const data = await res.json();
         localStorage.setItem("token", data.access);
@@ -45,41 +56,40 @@ function Nav({ onRegister }) {
     }
   };
 
+
   return (
     <div className="m-auto flex flex-col">
       <header className="fixed top-0 left-0 w-full bg-white shadow z-50">
         <div className="flex flex-wrap justify-evenly items-center p-4 gap-4">
           <h1 className="text-2xl font-bold text-teal-700">Fixer</h1>
 
-          {/* ✅ Search bar with closing button and dropdown */}
+          {/* ✅ Search bar */}
           <div className="relative flex-1 max-w-xs">
             <input
               type="text"
               placeholder="Search team by role or department..."
               value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
+              onChange={(e) => {
+                setSearchTerm(e.target.value);
+                setShowDropdown(true);   // show dropdown when typing
+              }}
               className="border rounded-lg px-4 py-2 w-full"
             />
 
-            {/* Exit button appears when search is active */}
-            {searchTerm && (
-              <button
-                onClick={() => setSearchTerm("")}
-                className="absolute right-2 top-2 text-gray-500 hover:text-black"
-              >
-                ✕
-              </button>
-            )}
-
-            {searchTerm && employees.length > 0 && (
+            {searchTerm && showDropdown && employees.length > 0 && (
               <div className="absolute top-full left-0 w-80 bg-white shadow-lg rounded mt-2 max-h-64 overflow-y-auto z-50">
+                {/* ✅ Close icon */}
+                <div className="flex justify-end p-2">
+                  <button onClick={() => setShowDropdown(false)}>
+                    <X size={20} className="text-gray-500 hover:text-black" />
+                  </button>
+                </div>
+
                 {employees
                   .filter((emp) => {
                     const term = searchTerm.toLowerCase();
                     const role = emp.position ? emp.position.toLowerCase() : "";
-                    const dept = emp.department
-                      ? emp.department.toLowerCase()
-                      : "";
+                    const dept = emp.department ? emp.department.toLowerCase() : "";
                     return role.includes(term) || dept.includes(term);
                   })
                   .map((emp, idx) => (
@@ -87,7 +97,7 @@ function Nav({ onRegister }) {
                       key={idx}
                       className="p-2 border-b hover:bg-gray-100 cursor-pointer"
                     >
-                      <p className="font-semibold">{emp.username}</p>
+                      <p className="font-semibold">{emp.username || emp.email}</p>
                       <p className="text-sm text-gray-600">
                         {emp.position} — {emp.department}
                       </p>
