@@ -6,14 +6,39 @@ function Dashboard({ user }) {
   const [activeSection, setActiveSection] = useState("overview");
   const navigate = useNavigate();
 
+const handleDeleteEmployee = async (id) => {
+  try {
+    const response = await fetch(`http://127.0.0.1:8000/api/employees/${id}/delete/`, {
+      method: "DELETE",
+      headers: {
+        "Content-Type": "application/json",
+      },
+    });
+
+    if (response.ok) {
+      setStats((prevStats) => ({
+        ...prevStats,
+        employees: prevStats.employees.filter((e) => e.id !== id),
+        employees_count: prevStats.employees_count - 1,
+      }));
+    } else {
+      console.error("Failed to delete employee");
+    }
+  } catch (err) {
+    console.error("Error deleting employee:", err);
+  }
+};
+
+
+
+
+
   useEffect(() => {
     const fetchStats = async () => {
       try {
-        const token = localStorage.getItem("token");
         const response = await fetch("http://127.0.0.1:8000/api/dashboard/", {
           headers: {
             "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`,
           },
         });
 
@@ -33,8 +58,10 @@ function Dashboard({ user }) {
 
   const handleLogout = () => {
     localStorage.removeItem("token");
-    navigate("/"); 
+    navigate("/");
   };
+
+
 
   return (
     <div className="flex flex-col md:flex-row min-h-screen bg-gray-100">
@@ -148,6 +175,12 @@ function Dashboard({ user }) {
                             <td className="px-4 py-2 border">
                               {e.is_selected ? "Yes " : "No "}
                             </td>
+                            <button
+                              onClick={() => handleDeleteEmployee(e.id)}
+                              className="bg-red-400 text-white px-3 py-1 rounded"
+                            >
+                              Delete
+                            </button>
                           </tr>
                         ))}
                       </tbody>

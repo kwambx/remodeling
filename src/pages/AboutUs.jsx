@@ -7,7 +7,7 @@ function AboutUs(){
 
     <section
         id="about"
-        className="p-8 bg-white flex flex-col md:flex-row items-center my-50"
+        className="p-8 bg-[#eceee7] flex flex-col md:flex-row items-center "
       >
         <div className="md:w-1/2 p-6">
           <h3 className="text-2xl font-bold mb-4">About Us</h3>
@@ -26,7 +26,7 @@ function AboutUs(){
           <img
             src={plumber1}
             alt="About Fixer team"
-            className="rounded shadow w-full h-auto object-cover"
+            className="rounded shadow w-full h-200 object-cover"
           />
         </div>
       </section>

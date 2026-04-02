@@ -45,7 +45,7 @@ return(
     <img
       src={background}
       alt="Handyman working"
-      className="w-full h-full object-cover"
+      className="w-full h-150 object-cover"
     />
   </div>
 </main>

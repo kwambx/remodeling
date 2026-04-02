@@ -1,12 +1,12 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 
-function EmployeeLogin({ onClose }) {
+function EmployeeLogin({ onLogin, onClose }) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState(null);
   const [status, setStatus] = useState(null);
-  const [success, setSuccess] = useState(false);   // ✅ added
+  const [success, setSuccess] = useState(false);
   const navigate = useNavigate();
 
   const handleLogin = async (e) => {
@@ -20,7 +20,13 @@ function EmployeeLogin({ onClose }) {
 
       const data = await res.json();
       if (res.ok) {
-        setSuccess(true);   // ✅ show banner
+        // ✅ Save employee token
+        localStorage.setItem("employeeToken", data.token || data.access);
+
+        // ✅ Notify Nav immediately
+        if (onLogin) onLogin();
+
+        setSuccess(true);
         setStatus("Login successful!");
         navigate("/form");
       } else {

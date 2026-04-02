@@ -4,7 +4,7 @@ import Footer from "./Footer";
 
 function Layout({ children }) {
   return (
-    <div className="min-h-screen flex flex-col bg-[#eceee7]">
+    <div className="min-h-screen flex flex-col ">
       <Nav />
       <main className="flex-grow">{children}</main>
       <Footer />

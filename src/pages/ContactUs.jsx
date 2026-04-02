@@ -45,7 +45,7 @@ function ContactUs() {
   };
 
   return (
-    <section id="contact" className="relative py-12 my-15">
+    <section id="contact" className="relative ">
       <div className="absolute inset-0 bg-cover bg-center">
         <img
           src={electra}
@@ -54,7 +54,7 @@ function ContactUs() {
         />
       </div>
 
-      <div className="relative max-w-2xl mx-auto bg-white opacity-90 rounded-lg shadow-lg p-18">
+      <div className="relative max-w-2xl mx-auto bg-white opacity-90 rounded-lg shadow-lg p-28">
         <h2 className="text-2xl font-bold mb-6 text-center text-black">
           Contact Us
         </h2>

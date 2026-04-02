@@ -8,77 +8,84 @@ function UserRegister({ onRegister }) {
   const [password, setPassword] = useState("");
   const [showPayment, setShowPayment] = useState(false);
   const [pendingUser, setPendingUser] = useState(null);
+  const [phone, setPhone] = useState("");
   const navigate = useNavigate();
 
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    // Step 1: Save user details temporarily
-    setPendingUser({ username, email, password });
-
-    // Step 2: Show payment dialog immediately
-    setShowPayment(true);
-
-    // Clear form
-    setUsername("");
-    setEmail("");
-    setPassword("");
-  };
-
-const handlePayment = async (phone) => {
-  try {
-    // Step 1: Initiate payment
-    const response = await fetch("http://127.0.0.1:8000/api/initiate-payment/", {
+    const response = await fetch("http://127.0.0.1:8000/api/register/", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ phone }),
+      body: JSON.stringify({ username, email, password, phone }),
     });
 
-    const data = await response.json();
+    if (response.ok) {
+      setShowPayment(true); // ✅ user exists, now pay
+    } else {
+      console.error("Registration failed");
+    }
+  };
 
-    if (data.ResponseCode === 0 || data.ResponseCode === "0") {
-      // Step 2: Poll payment status
-      const checkStatus = async () => {
-        try {
-          const res = await fetch(`http://127.0.0.1:8000/api/payment_status/?phone=${phone}`);
-          const statusData = await res.json();
+  const handlePayment = async (phone) => {
+    try {
+      // Step 1: Initiate payment
+      const response = await fetch(
+        "http://127.0.0.1:8000/api/initiate-payment/",
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ phone }),
+        },
+      );
 
-          if (statusData.status === "Completed") {
-            // Step 3: Register user
-            const registerResponse = await fetch("http://127.0.0.1:8000/api/register/", {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify(pendingUser),
-            });
+      const data = await response.json();
 
-            if (registerResponse.ok) {
-              // Step 4: Navigate to login
-              setShowPayment(false);
-              navigate("/login");
+      if (data.ResponseCode === 0 || data.ResponseCode === "0") {
+        // Step 2: Poll payment status
+        const checkStatus = async () => {
+          try {
+            const res = await fetch(
+              `http://127.0.0.1:8000/api/payment_status/?phone=${phone}`,
+            );
+            const statusData = await res.json();
+
+            if (statusData.status === "success") {
+              // Step 3: Register user
+              const registerResponse = await fetch(
+                "http://127.0.0.1:8000/api/register/",
+                {
+                  method: "POST",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify(...pendingUser, phone),
+                },
+              );
+
+              if (registerResponse.ok) {
+                // Step 4: Navigate to login
+                setShowPayment(false);
+                navigate("/login");
+              } else {
+                console.error("Registration failed after payment");
+              }
             } else {
-              console.error("Registration failed after payment");
+              // Keep checking until confirmed
+              setTimeout(checkStatus, 3000);
             }
-          } else {
-            // Keep checking until confirmed
+          } catch (err) {
+            console.error("Error checking payment status:", err);
             setTimeout(checkStatus, 3000);
           }
-        } catch (err) {
-          console.error("Error checking payment status:", err);
-          setTimeout(checkStatus, 3000);
-        }
-      };
+        };
 
-      checkStatus();
-    } else {
-      console.error("Payment initiation failed", data);
+        checkStatus();
+      } else {
+        console.error("Payment initiation failed", data);
+      }
+    } catch (error) {
+      console.error("Payment error:", error);
     }
-  } catch (error) {
-    console.error("Payment error:", error);
-  }
-};
-
-
-
+  };
 
   return (
     <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-30">
@@ -129,6 +136,15 @@ const handlePayment = async (phone) => {
               className="w-full border p-2 rounded"
               required
             />
+
+            <input
+              type="text"
+              placeholder="2547XXXXXXXX"
+              value={phone}
+              onChange={(e) => setPhone(e.target.value)}
+              required
+            />
+
             <button
               type="submit"
               className="w-50 bg-black text-white py-2 rounded"
@@ -150,7 +166,7 @@ const handlePayment = async (phone) => {
       {showPayment && (
         <PaymentDialog
           onClose={() => setShowPayment(false)}
-          onSubmit={handlePayment}   // pass phone number back
+          onSubmit={handlePayment} // pass phone number back
         />
       )}
     </div>

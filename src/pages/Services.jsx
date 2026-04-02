@@ -34,9 +34,9 @@ function Services() {
   ];
 
   return (
-    <section id="services" className="py-12 mb-40 ">
+    <section id="services" className="py-25 bg-teal-100">
       <h3 className="text-2xl font-bold text-center mb-8">Our Services</h3>
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 ">
         {cards.map((card, i) => (
           <div
             key={i}

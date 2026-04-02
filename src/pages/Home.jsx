@@ -5,49 +5,40 @@ import Testimonials from "../components/Testimonial";
 import ContactUs from "./ContactUs";
 import Team from "../components/Team";
 import EmployeeRegister from "../components/EmployeeRegister";
-import Services from "../components/Services";
-
+import Services from "./Services";
 
 function HomePage({ employees }) {
   const [employee, setEmployees] = useState(
-    JSON.parse(localStorage.getItem("employees")) || []
+    JSON.parse(localStorage.getItem("employees")) || [],
   );
 
   return (
-    <div className="flex flex-col">
-      {/* Hero Section */}
-      <section id="hero" className="mt-16">
-        <Hero />
-      </section>
+   <div className="flex flex-col bg-white">
+  <section id="hero" className="py-4">
+    <Hero />
+  </section>
 
-      {/* About Section */}
-      <section id="about">
-        <AboutUs />
-      </section>
+  <section id="about" className="py-4">
+    <AboutUs />
+  </section>
 
-      {/* Services Section */}
-      <section id="services">
-        <Services />
-      </section>
+  <section id="services" className="py-4">
+    <Services />
+  </section>
 
-      {/* Testimonials Section */}
-      <section id="testimonials">
-        <Testimonials />
-      </section>
+  <section id="testimonials" className="py-4">
+    <Testimonials />
+  </section>
 
-      {/* Team Section */}
-      <section id="team" className="py-12">
-        <Team employees={employees} />
-      </section>
+  <section id="team" className="py-4">
+    <Team employees={employees} />
+  </section>
 
+  <section id="contact" className="py-6">
+    <ContactUs />
+  </section>
+</div>
 
-
-
-      {/* Contact Section */}
-      <section id="contact">
-        <ContactUs />
-      </section>
-    </div>
   );
 }
 

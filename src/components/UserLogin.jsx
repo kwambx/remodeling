@@ -9,6 +9,7 @@ function UserLogin({ onLogin }) {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    setError("");
 
     try {
       const response = await fetch("http://127.0.0.1:8000/api/login/", {
@@ -20,10 +21,13 @@ function UserLogin({ onLogin }) {
       const data = await response.json();
 
       if (response.ok) {
-        // ✅ Login successful, pass user info to parent
-        onLogin(data);
-        setError("");
-        navigate("/team");
+        // ✅ Save token
+        localStorage.setItem("token", data.token || data.access);
+
+        // ✅ Notify Nav immediately
+        if (onLogin) onLogin();
+
+        navigate("/team"); // redirect after login
       } else {
         setError(data.error || "Invalid credentials");
       }
@@ -52,16 +56,6 @@ function UserLogin({ onLogin }) {
 
         {/* Right Side */}
         <div className="w-1/2 p-8">
-          <div className="flex justify-between mb-6">
-            <button className="text-black font-semibold">Log In</button>
-            <button
-              className="text-black font-semibold"
-              onClick={() => navigate("/userregister")}
-            >
-              Register
-            </button>
-          </div>
-
           <h2 className="text-xl font-bold mb-4">User Login</h2>
           <form onSubmit={handleSubmit} className="space-y-4">
             <input

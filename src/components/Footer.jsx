@@ -2,13 +2,13 @@ import React from "react";
 
 function Footer() {
   return (
-    <footer className="bg-teal-100 text-gray-800 py-15 px-6 my-15">
+    <footer className="bg-teal-100 text-gray-800 py-15 p-6 ">
       <div className="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-8">
        
         <div>
           <h2 className="text-2xl font-bold mb-4">Fixer</h2>
           <p className="mb-2">Phone: 0703114863</p>
-          <p className="mb-2">Email: fixer@gmail.com</p>
+          <p className="mb-2">Email: fixers@gmail.com</p>
           <p className="mb-2">
             Address: Nairobi Olympic
           </p>
@@ -17,7 +17,7 @@ function Footer() {
 
       
         <div>
-          <h3 className="text-xl font-semibold mb-4">Connect with Us</h3>
+          <h3 className="text-xl font-semibold ">Connect with Us</h3>
           <form className="space-y-4">
             <input
               type="email"

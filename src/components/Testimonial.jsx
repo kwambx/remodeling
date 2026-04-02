@@ -38,27 +38,27 @@ function Testimonials() {
   };
 
   return (
-    <section className="flex flex-col md:flex-row items-center bg-teal-100 p-8 relative">
-      <div className="md:w-1/2 p-6">
+    <section className="flex flex-col md:flex-row items-center bg-teal-100 p-3 relative">
+      <div className="md:w-1/2 p-6 ">
         <img
           src={heroimg}
           alt="Handyman with toolbox"
-          className="rounded shadow w-full h-auto object-cover"
+          className="rounded shadow w-full h-150 object-cover"
         />
       </div>
 
       <div className="md:w-1/2 p-6 relative items-center">
-        <h3 className="text-2xl font-bold mb-6">Testimonials</h3>
+        <h3 className="text-2xl font-bold mb-6 text-center">Testimonials</h3>
 
         {testimonials.length > 0 ? (
           <div
             key={currentIndex}
             className="transition-transform duration-700 ease-in-out transform"
           >
-            <p className="italic text-gray-700 mb-4">
+            <p className="italic text-gray-700  text-center mb-4">
               "{testimonials[currentIndex].text}"
             </p>
-            <p className="font-semibold text-gray-800">
+            <p className="font-semibold text-center text-gray-800">
               - {testimonials[currentIndex].author}
             </p>
           </div>

@@ -36,28 +36,33 @@ const handleSave = async () => {
   formData.append("bio", bio);
   formData.append("selected", selected);
   if (imageFile) {
-    formData.append("profile_file", imageFile); // send actual file
+    formData.append("profile_file", imageFile);
   }
 
+  const url = currentEmployee
+    ? "http://localhost:8000/api/employee/update/"
+    : "http://localhost:8000/api/employee/create/";
+
   try {
-    const res = await fetch("http://localhost:8000/api/employee/update/", {
+    const res = await fetch(url, {
       method: "POST",
-      body: formData, // ✅ no headers, browser sets multipart/form-data
+      body: formData,
     });
 
     const data = await res.json();
     console.log("Saved employee:", data);
 
-    navigate("/team"); // redirect to team page
+    navigate("/team");
   } catch (err) {
     console.error("Error saving employee:", err);
   }
 };
 
 
+
   return (
     <div className="p-8 max-w-md mx-auto my-20">
-      <h2 className="text-2xl font-bold mb-4">Edit Your Profile</h2>
+      <h2 className="text-2xl font-bold mb-4"> Your Profile</h2>
       <input
         type="text"
         placeholder="Name"
